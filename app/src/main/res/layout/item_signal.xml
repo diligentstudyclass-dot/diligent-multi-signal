@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#1E293B"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/tvBadge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="[ACTIVE - ORDER RUNNING]"
+        android:textColor="#60A5FA"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:paddingBottom="4dp" />
+
+    <TextView
+        android:id="@+id/tvHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="#ABC123  •  BTCUSD (5M)  •  BUY STOP"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:paddingBottom="6dp" />
+
+    <TextView
+        android:id="@+id/tvPrices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Entry: 95000.00  |  SL: 94800.00 (-200p)\nTP1: 95250.00 (+250p)  |  TP2: 95500.00 (+500p)"
+        android:textColor="#E2E8F0"
+        android:textSize="13sp"
+        android:paddingBottom="10dp" />
+
+    <!-- Fast 1-Tap MT5 Copy Buttons Row -->
+    <LinearLayout
+        android:id="@+id/layoutCopyButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnCopyEntry"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:text="Copy Entry"
+            android:backgroundTint="#2563EB"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:padding="2dp"
+            android:layout_marginEnd="4dp" />
+
+        <Button
+            android:id="@+id/btnCopySl"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:text="Copy SL"
+            android:backgroundTint="#DC2626"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:padding="2dp"
+            android:layout_marginEnd="4dp" />
+
+        <Button
+            android:id="@+id/btnCopyTp1"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:text="Copy TP1"
+            android:backgroundTint="#059669"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:padding="2dp"
+            android:layout_marginEnd="4dp" />
+
+        <Button
+            android:id="@+id/btnCopyTp2"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:text="Copy TP2"
+            android:backgroundTint="#047857"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:padding="2dp" />
+    </LinearLayout>
+
+</LinearLayout>
