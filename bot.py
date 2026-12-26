@@ -15,16 +15,27 @@ def is_gold_market_open():
     return True
 
 def fetch_klines(binance_symbol, interval, limit=60):
-    url = f"https://api.binance.com/api/v3/klines?symbol={binance_symbol}&interval={interval}&limit={limit}"
-    res = requests.get(url, timeout=15)
-    res.raise_for_status()
-    df = pd.DataFrame(res.json(), columns=[
-        'time', 'open', 'high', 'low', 'close', 'volume',
-        'close_time', 'qav', 'trades', 'taker_base', 'taker_quote', 'ignore'
-    ])
-    for col in ['open', 'high', 'low', 'close']:
-        df[col] = df[col].astype(float)
-    return df
+    endpoints = [
+        f"https://data-api.binance.vision/api/v3/klines?symbol={binance_symbol}&interval={interval}&limit={limit}",
+        f"https://api1.binance.com/api/v3/klines?symbol={binance_symbol}&interval={interval}&limit={limit}",
+        f"https://api.binance.com/api/v3/klines?symbol={binance_symbol}&interval={interval}&limit={limit}"
+    ]
+    last_err = None
+    for url in endpoints:
+        try:
+            res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            if res.status_code == 200:
+                df = pd.DataFrame(res.json(), columns=[
+                    'time', 'open', 'high', 'low', 'close', 'volume',
+                    'close_time', 'qav', 'trades', 'taker_base', 'taker_quote', 'ignore'
+                ])
+                for col in ['open', 'high', 'low', 'close']:
+                    df[col] = df[col].astype(float)
+                return df
+            last_err = f"HTTP {res.status_code}: {res.text[:120]}"
+        except Exception as e:
+            last_err = str(e)
+    raise RuntimeError(f"All Binance endpoints failed: {last_err}")
 
 def calc_indicators(df):
     df['ema_9'] = df['close'].ewm(span=9, adjust=False).mean()
