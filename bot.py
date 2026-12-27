@@ -54,15 +54,18 @@ def calc_indicators(df):
 
 def scan_stream(display_pair, binance_symbol, interval, pip_mult):
     df = calc_indicators(fetch_klines(binance_symbol, interval, 60))
-    last = df.iloc[-2]
+    live = df.iloc[-1]   # Current live forming candle
+    last = df.iloc[-2]   # Most recently closed candle
     prev = df.iloc[-3]
+    curr_price = float(live['close'])
     atr = round(last['atr'], 2)
     rsi = round(last['rsi'], 1)
     signals = []
 
     if last['ema_9'] > last['ema_21']:
+        # BUY STOP: tight breakout just 0.05 ATR above current price/recent high so momentum fills it cleanly
         if last['close'] > prev['high'] and 48 < rsi < 75:
-            entry = round(last['high'] + (atr * 0.15), 2)
+            entry = round(max(curr_price, last['high']) + (atr * 0.05), 2)
             sl = round(entry - (atr * 1.2), 2)
             tp1 = round(entry + (atr * 1.2), 2)
             tp2 = round(entry + (atr * 2.2), 2)
@@ -70,9 +73,11 @@ def scan_stream(display_pair, binance_symbol, interval, pip_mult):
             pips2 = round((tp2 - entry) * pip_mult, 1)
             signals.append(("BUY STOP", entry, sl, tp1, tp2, pips1, pips2))
 
-        if rsi > 40:
-            entry = round(last['ema_21'], 2)
-            sl = round(entry - (atr * 1.0), 2)
+        # BUY LIMIT: only place when price is already pulling back near EMA 9 (within 0.6 ATR of current price)
+        pullback_buy = round(last['ema_9'], 2)
+        if rsi > 42 and 0 < (curr_price - pullback_buy) <= (atr * 0.6):
+            entry = pullback_buy
+            sl = round(entry - (atr * 1.1), 2)
             tp1 = round(entry + (atr * 1.1), 2)
             tp2 = round(entry + (atr * 2.0), 2)
             pips1 = round((tp1 - entry) * pip_mult, 1)
@@ -80,8 +85,9 @@ def scan_stream(display_pair, binance_symbol, interval, pip_mult):
             signals.append(("BUY LIMIT", entry, sl, tp1, tp2, pips1, pips2))
 
     elif last['ema_9'] < last['ema_21']:
+        # SELL STOP: tight breakdown just 0.05 ATR below current price/recent low
         if last['close'] < prev['low'] and 25 < rsi < 52:
-            entry = round(last['low'] - (atr * 0.15), 2)
+            entry = round(min(curr_price, last['low']) - (atr * 0.05), 2)
             sl = round(entry + (atr * 1.2), 2)
             tp1 = round(entry - (atr * 1.2), 2)
             tp2 = round(entry - (atr * 2.2), 2)
@@ -89,9 +95,11 @@ def scan_stream(display_pair, binance_symbol, interval, pip_mult):
             pips2 = round((entry - tp2) * pip_mult, 1)
             signals.append(("SELL STOP", entry, sl, tp1, tp2, pips1, pips2))
 
-        if rsi < 60:
-            entry = round(last['ema_21'], 2)
-            sl = round(entry + (atr * 1.0), 2)
+        # SELL LIMIT: only place when price is already rallying near EMA 9 (within 0.6 ATR of current price)
+        pullback_sell = round(last['ema_9'], 2)
+        if rsi < 58 and 0 < (pullback_sell - curr_price) <= (atr * 0.6):
+            entry = pullback_sell
+            sl = round(entry + (atr * 1.1), 2)
             tp1 = round(entry - (atr * 1.1), 2)
             tp2 = round(entry - (atr * 2.0), 2)
             pips1 = round((entry - tp1) * pip_mult, 1)
